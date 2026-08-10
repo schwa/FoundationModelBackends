@@ -41,7 +41,7 @@ public struct AnthropicLanguageModel: LanguageModel {
     /// implemented, and the framework will throw `unsupportedCapability` if a
     /// caller asks for them rather than silently misbehaving.
     public var capabilities: LanguageModelCapabilities {
-        LanguageModelCapabilities(capabilities: [.guidedGeneration])
+        LanguageModelCapabilities([.guidedGeneration])
     }
 
     public var executorConfiguration: AnthropicExecutor.Configuration {
