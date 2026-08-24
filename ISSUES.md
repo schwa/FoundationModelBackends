@@ -167,15 +167,18 @@ When multiple services are available, the settings UI does not remember the user
 ## 10: Backend API keys cannot be entered or stored securely
 
 +++
-status: open
+status: closed
 priority: high
 kind: feature
 labels: ui, keychain, credentials, effort:m
 depends: 7
 created: 2026-08-24T19:48:23Z
-updated: 2026-08-24T19:50:41Z
+updated: 2026-08-24T20:04:04Z
+closed: 2026-08-24T20:04:04Z
 +++
 
 The settings UI needs a credential form for each supported service that requires an API key. Entered keys must persist in Keychain rather than AppStorage or other plaintext preferences.
+
+- `2026-08-24T20:04:04Z`: Added secure API-key fields for Anthropic and OpenAI backed by Keychain, with visible persistence errors. No tests: repository has no test target; build verified.
 
 ---

@@ -18,6 +18,8 @@ public enum ModelBackend: String, CaseIterable, Identifiable, Sendable {
 
 public struct BackendSettingsView: View {
     private let backends: [ModelBackend]
+    @State private var apiKeys: [ModelBackend: String] = [:]
+    @State private var credentialError: String?
 
     public init(backends: [ModelBackend]) {
         self.backends = backends
@@ -27,12 +29,41 @@ public struct BackendSettingsView: View {
         Form {
             ForEach(backends) { backend in
                 Section(backend.name) {
-                    LabeledContent("Service") {
-                        Text(backend.name)
+                    if backend != .lmStudio {
+                        SecureField("API Key", text: apiKeyBinding(for: backend))
+                            .textContentType(.password)
                     }
                 }
             }
+            if let credentialError {
+                Text(credentialError)
+                    .foregroundStyle(.red)
+            }
         }
+        .task {
+            for backend in backends where backend != .lmStudio {
+                do {
+                    apiKeys[backend] = try CredentialStore.value(for: backend)
+                } catch {
+                    credentialError = error.localizedDescription
+                }
+            }
+        }
+    }
+
+    private func apiKeyBinding(for backend: ModelBackend) -> Binding<String> {
+        Binding(
+            get: { apiKeys[backend, default: ""] },
+            set: { value in
+                apiKeys[backend] = value
+                do {
+                    try CredentialStore.set(value, for: backend)
+                    credentialError = nil
+                } catch {
+                    credentialError = error.localizedDescription
+                }
+            }
+        )
     }
 }
 
