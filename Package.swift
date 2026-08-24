@@ -9,9 +9,11 @@ let package = Package(
         .visionOS(.v27)
     ],
     products: [
-        .library(name: "FoundationModelBackends", targets: ["FoundationModelBackends"])
+        .library(name: "FoundationModelBackends", targets: ["FoundationModelBackends"]),
+        .library(name: "FoundationModelBackendsUI", targets: ["FoundationModelBackendsUI"])
     ],
     targets: [
-        .target(name: "FoundationModelBackends")
+        .target(name: "FoundationModelBackends"),
+        .target(name: "FoundationModelBackendsUI", dependencies: ["FoundationModelBackends"])
     ]
 )

@@ -117,15 +117,18 @@ LM Studio vision models cannot receive Foundation Models image attachments.
 ## 7: Embeddable backend settings UI is unavailable
 
 +++
-status: open
+status: closed
 priority: high
 kind: feature
 labels: ui, swiftui, configuration, effort:m
 created: 2026-08-24T19:48:23Z
-updated: 2026-08-24T19:50:41Z
+updated: 2026-08-24T20:03:14Z
+closed: 2026-08-24T20:03:14Z
 +++
 
 Host apps have no reusable SwiftUI view for configuring Foundation Model backends. The package needs a separate UI target with a simple view that developers can embed and initialize with the backends their app supports.
+
+- `2026-08-24T20:03:14Z`: Added the FoundationModelBackendsUI product and an embeddable BackendSettingsView whose supported backends are chosen by the host app. No tests: repository has no test target; build verified.
 
 ---
 
