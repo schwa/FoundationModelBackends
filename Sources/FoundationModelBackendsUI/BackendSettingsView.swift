@@ -18,16 +18,25 @@ public enum ModelBackend: String, CaseIterable, Identifiable, Sendable {
 
 public struct BackendSettingsView: View {
     private let backends: [ModelBackend]
+    @State private var selectedBackend: ModelBackend?
     @State private var apiKeys: [ModelBackend: String] = [:]
     @State private var credentialError: String?
 
     public init(backends: [ModelBackend]) {
         self.backends = backends
+        _selectedBackend = State(initialValue: backends.first)
     }
 
     public var body: some View {
         Form {
-            ForEach(backends) { backend in
+            if backends.count > 1 {
+                Picker("Service", selection: $selectedBackend) {
+                    ForEach(backends) { backend in
+                        Text(backend.name).tag(Optional(backend))
+                    }
+                }
+            }
+            if let backend = selectedBackend {
                 Section(backend.name) {
                     if backend != .lmStudio {
                         SecureField("API Key", text: apiKeyBinding(for: backend))

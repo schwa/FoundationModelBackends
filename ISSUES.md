@@ -135,16 +135,19 @@ Host apps have no reusable SwiftUI view for configuring Foundation Model backend
 ## 8: Backend selection UI does not adapt to available services
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: ui, swiftui, backend-picker, effort:xs
 depends: 7
 created: 2026-08-24T19:48:23Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T20:04:32Z
+closed: 2026-08-24T20:04:32Z
 +++
 
 The settings UI needs to show a service picker only when the host app supplies more than one supported backend. A single supported backend should be configured directly without redundant selection UI.
+
+- `2026-08-24T20:04:32Z`: BackendSettingsView now shows a service picker only when multiple backends are supplied and directly shows the sole backend otherwise. No tests: repository has no test target; build verified.
 
 ---
 
