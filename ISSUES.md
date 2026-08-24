@@ -196,3 +196,62 @@ The settings UI needs a credential form for each supported service that requires
 - `2026-08-24T20:04:04Z`: Added secure API-key fields for Anthropic and OpenAI backed by Keychain, with visible persistence errors. No tests: repository has no test target; build verified.
 
 ---
+
+## 11: Backend package has no unit-test target
+
++++
+status: new
+priority: high
+kind: task
+labels: testing, infrastructure
+created: 2026-08-24T20:21:45Z
++++
+
+The package has no test target or reusable HTTP mocking setup, so backend behavior cannot be verified without live services. Tests need deterministic request capture and fixture responses without network access or API keys.
+
+---
+
+## 12: Anthropic request and response translation is untested
+
++++
+status: new
+priority: medium
+kind: task
+labels: testing, anthropic
+depends: 11
+created: 2026-08-24T20:21:45Z
++++
+
+Anthropic transcript roles, guided-generation tool schemas, image content, authorization headers, usage updates, malformed responses, and HTTP errors have no automated coverage.
+
+---
+
+## 13: OpenAI-compatible request and response translation is untested
+
++++
+status: new
+priority: medium
+kind: task
+labels: testing, openai, lmstudio
+depends: 11
+created: 2026-08-24T20:21:45Z
++++
+
+OpenAI and LM Studio transcript roles, JSON Schema response formats, image content blocks, authorization behavior, usage updates, malformed responses, and HTTP errors have no automated coverage.
+
+---
+
+## 14: Backend settings persistence is untested
+
++++
+status: new
+priority: medium
+kind: task
+labels: testing,ui,keychain
+depends: 11
+created: 2026-08-24T20:21:45Z
++++
+
+Conditional service selection, AppStorage preference restoration, and Keychain save/load/delete behavior have no automated coverage. Tests must isolate preferences and Keychain records from real application data.
+
+---
