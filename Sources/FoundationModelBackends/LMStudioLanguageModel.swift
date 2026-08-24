@@ -19,7 +19,7 @@ public struct LMStudioLanguageModel: LanguageModel {
     }
 
     public var executorConfiguration: LMStudioExecutor.Configuration {
-        .init(model: model, endpoint: endpoint, maxTokens: maxTokens)
+        .init(model: model, endpoint: endpoint, maxTokens: maxTokens, apiKey: nil)
     }
 }
 
@@ -30,6 +30,14 @@ public struct LMStudioExecutor: LanguageModelExecutor {
         public var model: String
         public var endpoint: URL
         public var maxTokens: Int
+        public var apiKey: String?
+
+        public init(model: String, endpoint: URL, maxTokens: Int, apiKey: String?) {
+            self.model = model
+            self.endpoint = endpoint
+            self.maxTokens = maxTokens
+            self.apiKey = apiKey
+        }
     }
 
     private let configuration: Configuration
@@ -39,6 +47,10 @@ public struct LMStudioExecutor: LanguageModelExecutor {
     }
 
     public func respond(to request: LanguageModelExecutorGenerationRequest, model: LMStudioLanguageModel, streamingInto channel: LanguageModelExecutorGenerationChannel) async throws {
+        try await Self.respond(to: request, configuration: configuration, streamingInto: channel)
+    }
+
+    static func respond(to request: LanguageModelExecutorGenerationRequest, configuration: Configuration, streamingInto channel: LanguageModelExecutorGenerationChannel) async throws {
         let body = ChatRequest(
             model: configuration.model,
             messages: Self.messages(from: request.transcript),
@@ -48,6 +60,9 @@ public struct LMStudioExecutor: LanguageModelExecutor {
         var urlRequest = URLRequest(url: configuration.endpoint)
         urlRequest.httpMethod = "POST"
         urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let apiKey = configuration.apiKey {
+            urlRequest.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        }
         urlRequest.httpBody = try JSONEncoder().encode(body)
 
         let (data, response) = try await URLSession.shared.data(for: urlRequest)

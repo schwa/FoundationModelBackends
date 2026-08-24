@@ -7,17 +7,19 @@ File format: <https://github.com/schwa/issues-format>
 ## 1: OpenAI backend is unavailable
 
 +++
-status: open
+status: closed
 priority: high
 kind: feature
 labels: openai, backend, effort:m
 created: 2026-08-24T19:46:10Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T19:59:36Z
+closed: 2026-08-24T19:59:36Z
 +++
 
 The package only provides an Anthropic LanguageModel backend. Applications cannot use OpenAI models through LanguageModelSession for plain-text generation.
 
 - `2026-08-24T19:50:42Z`: Related to #4; both may share OpenAI-compatible transport and wire types.
+- `2026-08-24T19:59:36Z`: Added OpenAILanguageModel with bearer authentication over the shared OpenAI-compatible chat transport. No tests: repository has no test target; build verified.
 
 ---
 
