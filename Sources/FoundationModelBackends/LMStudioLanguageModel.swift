@@ -55,7 +55,8 @@ public struct LMStudioExecutor: LanguageModelExecutor {
             model: configuration.model,
             messages: Self.messages(from: request.transcript),
             temperature: request.generationOptions.temperature,
-            maxTokens: request.generationOptions.maximumResponseTokens ?? configuration.maxTokens
+            maxTokens: request.generationOptions.maximumResponseTokens ?? configuration.maxTokens,
+            responseFormat: request.schema.map { .init(type: "json_schema", jsonSchema: .init(name: "response", strict: true, schema: $0)) }
         )
         var urlRequest = URLRequest(url: configuration.endpoint)
         urlRequest.httpMethod = "POST"
@@ -134,10 +135,28 @@ private struct ChatRequest: Encodable {
     var messages: [ChatMessage]
     var temperature: Double?
     var maxTokens: Int
+    var responseFormat: ResponseFormat?
+
+    struct ResponseFormat: Encodable {
+        var type: String
+        var jsonSchema: JSONSchema
+
+        enum CodingKeys: String, CodingKey {
+            case type
+            case jsonSchema = "json_schema"
+        }
+
+        struct JSONSchema: Encodable {
+            var name: String
+            var strict: Bool
+            var schema: GenerationSchema
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
         case model, messages, temperature
         case maxTokens = "max_tokens"
+        case responseFormat = "response_format"
     }
 }
 

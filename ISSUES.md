@@ -26,18 +26,20 @@ The package only provides an Anthropic LanguageModel backend. Applications canno
 ## 2: OpenAI backend lacks guided generation
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: openai, guided-generation, effort:s
 depends: 1
 created: 2026-08-24T19:46:10Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T20:05:50Z
+closed: 2026-08-24T20:05:50Z
 +++
 
 OpenAI models cannot be used for schema-constrained responses through Foundation Models guided generation.
 
 - `2026-08-24T19:50:42Z`: Related to #5; guided generation behavior should stay consistent across OpenAI-compatible backends.
+- `2026-08-24T20:05:50Z`: OpenAI now declares guided generation and sends Foundation Models schemas through Chat Completions JSON Schema response format. No tests: repository has no test target; build verified.
 
 ---
 
