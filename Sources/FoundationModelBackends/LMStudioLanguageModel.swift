@@ -17,7 +17,7 @@ public struct LMStudioLanguageModel: LanguageModel {
     }
 
     public var capabilities: LanguageModelCapabilities {
-        LanguageModelCapabilities([.guidedGeneration])
+        LanguageModelCapabilities([.guidedGeneration, .vision])
     }
 
     public var executorConfiguration: LMStudioExecutor.Configuration {

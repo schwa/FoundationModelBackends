@@ -105,18 +105,20 @@ LM Studio models cannot be used for schema-constrained responses through Foundat
 ## 6: LM Studio backend lacks image input
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: lmstudio, vision, effort:s
 depends: 4
 created: 2026-08-24T19:46:22Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T20:07:49Z
+closed: 2026-08-24T20:07:49Z
 +++
 
 LM Studio vision models cannot receive Foundation Models image attachments.
 
 - `2026-08-24T19:50:42Z`: Related to #3; image translation should stay consistent across OpenAI-compatible backends.
+- `2026-08-24T20:07:49Z`: LM Studio now declares vision support using shared OpenAI-compatible image_url content blocks. Availability depends on the loaded LM Studio model. No tests: repository has no test target; build verified.
 
 ---
 
