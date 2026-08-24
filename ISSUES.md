@@ -60,17 +60,19 @@ OpenAI models cannot receive Foundation Models image attachments, so vision prom
 ## 4: LM Studio backend is unavailable
 
 +++
-status: open
+status: closed
 priority: high
 kind: feature
 labels: lmstudio, backend, effort:s
 created: 2026-08-24T19:46:22Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T19:56:27Z
+closed: 2026-08-24T19:56:27Z
 +++
 
 The package cannot connect LanguageModelSession to an LM Studio OpenAI-compatible local server for plain-text generation.
 
 - `2026-08-24T19:50:42Z`: Related to #1; both may share OpenAI-compatible transport and wire types.
+- `2026-08-24T19:56:27Z`: Added an LMStudioLanguageModel backed by the OpenAI-compatible chat completions endpoint. No tests: repository has no test target; build verified.
 
 ---
 
