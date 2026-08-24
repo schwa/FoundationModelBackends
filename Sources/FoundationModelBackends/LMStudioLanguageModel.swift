@@ -1,5 +1,7 @@
 import Foundation
 import FoundationModels
+import ImageIO
+import UniformTypeIdentifiers
 
 public struct LMStudioLanguageModel: LanguageModel {
     public typealias Executor = LMStudioExecutor
@@ -53,7 +55,7 @@ public struct LMStudioExecutor: LanguageModelExecutor {
     static func respond(to request: LanguageModelExecutorGenerationRequest, configuration: Configuration, streamingInto channel: LanguageModelExecutorGenerationChannel) async throws {
         let body = ChatRequest(
             model: configuration.model,
-            messages: Self.messages(from: request.transcript),
+            messages: try Self.messages(from: request.transcript),
             temperature: request.generationOptions.temperature,
             maxTokens: request.generationOptions.maximumResponseTokens ?? configuration.maxTokens,
             responseFormat: request.schema.map { .init(type: "json_schema", jsonSchema: .init(name: "response", strict: true, schema: $0)) }
@@ -86,15 +88,15 @@ public struct LMStudioExecutor: LanguageModelExecutor {
         }
     }
 
-    private static func messages(from transcript: Transcript) -> [ChatMessage] {
-        transcript.compactMap { entry in
+    private static func messages(from transcript: Transcript) throws -> [ChatMessage] {
+        try transcript.compactMap { entry in
             switch entry {
             case .instructions(let instructions):
-                return ChatMessage(role: "system", content: text(from: instructions.segments))
+                return ChatMessage(role: "system", content: textContent(from: instructions.segments))
             case .prompt(let prompt):
-                return ChatMessage(role: "user", content: text(from: prompt.segments))
+                return ChatMessage(role: "user", content: try content(from: prompt.segments))
             case .response(let response):
-                return ChatMessage(role: "assistant", content: text(from: response.segments))
+                return ChatMessage(role: "assistant", content: textContent(from: response.segments))
             case .toolCalls, .toolOutput, .reasoning:
                 return nil
             @unknown default:
@@ -103,13 +105,39 @@ public struct LMStudioExecutor: LanguageModelExecutor {
         }
     }
 
-    private static func text(from segments: [Transcript.Segment]) -> String {
+    private static func textContent(from segments: [Transcript.Segment]) -> [ChatContent] {
         segments.compactMap { segment in
             guard case .text(let text) = segment else {
                 return nil
             }
-            return text.content
-        }.joined(separator: "\n")
+            return .text(text.content)
+        }
+    }
+
+    private static func content(from segments: [Transcript.Segment]) throws -> [ChatContent] {
+        try segments.compactMap { segment in
+            switch segment {
+            case .text(let text):
+                return .text(text.content)
+            case .attachment(let attachment):
+                guard case .image(let image) = attachment.content else {
+                    return nil
+                }
+                let data = NSMutableData()
+                guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {
+                    throw LMStudioError.imageEncodingFailed
+                }
+                CGImageDestinationAddImage(destination, image.cgImage, nil)
+                guard CGImageDestinationFinalize(destination) else {
+                    throw LMStudioError.imageEncodingFailed
+                }
+                return .image("data:image/png;base64,\((data as Data).base64EncodedString())")
+            case .structure:
+                return nil
+            @unknown default:
+                return nil
+            }
+        }
     }
 }
 
@@ -117,6 +145,7 @@ public enum LMStudioError: Error, LocalizedError {
     case transport
     case http(status: Int, body: String)
     case emptyResponse
+    case imageEncodingFailed
 
     public var errorDescription: String? {
         switch self {
@@ -126,6 +155,8 @@ public enum LMStudioError: Error, LocalizedError {
             return "LM Studio error (HTTP \(status)): \(body)"
         case .emptyResponse:
             return "LM Studio returned no response text."
+        case .imageEncodingFailed:
+            return "The image could not be encoded for the OpenAI-compatible API."
         }
     }
 }
@@ -160,8 +191,37 @@ private struct ChatRequest: Encodable {
     }
 }
 
-private struct ChatMessage: Codable {
+private struct ChatMessage: Encodable {
     var role: String
+    var content: [ChatContent]
+}
+
+private enum ChatContent: Encodable {
+    case text(String)
+    case image(String)
+
+    private enum ImageCodingKeys: String, CodingKey { case url }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .text(let text):
+            try container.encode("text", forKey: .type)
+            try container.encode(text, forKey: .text)
+        case .image(let url):
+            try container.encode("image_url", forKey: .type)
+            var image = container.nestedContainer(keyedBy: ImageCodingKeys.self, forKey: .imageURL)
+            try image.encode(url, forKey: .url)
+        }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case type, text
+        case imageURL = "image_url"
+    }
+}
+
+private struct ResponseMessage: Decodable {
     var content: String
 }
 
@@ -170,7 +230,7 @@ private struct ChatResponse: Decodable {
     var usage: Usage?
 
     struct Choice: Decodable {
-        var message: ChatMessage
+        var message: ResponseMessage
     }
 
     struct Usage: Decodable {

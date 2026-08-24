@@ -46,18 +46,20 @@ OpenAI models cannot be used for schema-constrained responses through Foundation
 ## 3: OpenAI backend lacks image input
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: openai, vision, effort:s
 depends: 1
 created: 2026-08-24T19:46:10Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T20:07:32Z
+closed: 2026-08-24T20:07:32Z
 +++
 
 OpenAI models cannot receive Foundation Models image attachments, so vision prompts are unavailable.
 
 - `2026-08-24T19:50:42Z`: Related to #6; image translation should stay consistent across OpenAI-compatible backends.
+- `2026-08-24T20:07:32Z`: OpenAI now declares vision support and translates image attachments to base64 PNG image_url content blocks. No tests: repository has no test target; build verified.
 
 ---
 

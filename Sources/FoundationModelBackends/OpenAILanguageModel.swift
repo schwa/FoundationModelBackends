@@ -17,7 +17,7 @@ public struct OpenAILanguageModel: LanguageModel {
     }
 
     public var capabilities: LanguageModelCapabilities {
-        LanguageModelCapabilities([.guidedGeneration])
+        LanguageModelCapabilities([.guidedGeneration, .vision])
     }
 
     public var executorConfiguration: OpenAIExecutor.Configuration {
