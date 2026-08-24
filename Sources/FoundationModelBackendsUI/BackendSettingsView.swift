@@ -18,6 +18,7 @@ public enum ModelBackend: String, CaseIterable, Identifiable, Sendable {
 
 public struct BackendSettingsView: View {
     private let backends: [ModelBackend]
+    @AppStorage("FoundationModelBackends.preferredBackend") private var preferredBackendRawValue = ""
     @State private var selectedBackend: ModelBackend?
     @State private var apiKeys: [ModelBackend: String] = [:]
     @State private var credentialError: String?
@@ -50,12 +51,20 @@ public struct BackendSettingsView: View {
             }
         }
         .task {
+            if let preferredBackend = ModelBackend(rawValue: preferredBackendRawValue), backends.contains(preferredBackend) {
+                selectedBackend = preferredBackend
+            }
             for backend in backends where backend != .lmStudio {
                 do {
                     apiKeys[backend] = try CredentialStore.value(for: backend)
                 } catch {
                     credentialError = error.localizedDescription
                 }
+            }
+        }
+        .onChange(of: selectedBackend) { _, backend in
+            if let backend {
+                preferredBackendRawValue = backend.rawValue
             }
         }
     }

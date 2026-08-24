@@ -154,16 +154,19 @@ The settings UI needs to show a service picker only when the host app supplies m
 ## 9: Preferred backend is not remembered
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: ui, persistence, backend-picker, effort:xs
 depends: 8
 created: 2026-08-24T19:48:23Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T20:05:06Z
+closed: 2026-08-24T20:05:06Z
 +++
 
 When multiple services are available, the settings UI does not remember the user’s selected backend between launches. The preference must persist through AppStorage.
+
+- `2026-08-24T20:05:06Z`: BackendSettingsView now restores and updates the preferred supported backend through AppStorage. No tests: repository has no test target; build verified.
 
 ---
 
