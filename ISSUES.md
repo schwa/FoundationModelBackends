@@ -83,18 +83,20 @@ The package cannot connect LanguageModelSession to an LM Studio OpenAI-compatibl
 ## 5: LM Studio backend lacks guided generation
 
 +++
-status: open
+status: closed
 priority: medium
 kind: feature
 labels: lmstudio, guided-generation, effort:s
 depends: 4
 created: 2026-08-24T19:46:22Z
-updated: 2026-08-24T19:50:42Z
+updated: 2026-08-24T20:06:03Z
+closed: 2026-08-24T20:06:03Z
 +++
 
 LM Studio models cannot be used for schema-constrained responses through Foundation Models guided generation.
 
 - `2026-08-24T19:50:42Z`: Related to #2; guided generation behavior should stay consistent across OpenAI-compatible backends.
+- `2026-08-24T20:06:03Z`: LM Studio now declares guided generation using the shared OpenAI-compatible JSON Schema response format. No tests: repository has no test target; build verified.
 
 ---
 
