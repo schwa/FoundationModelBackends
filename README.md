@@ -6,7 +6,7 @@ Provides drop-in backends that conform to the `LanguageModel` protocol so they c
 
 ## Backends
 
-- `AnthropicLanguageModel` — Anthropic Messages API (Claude). Supports guided generation via the `respond` tool pattern.
+- `AnthropicLanguageModel` — Anthropic Messages API (Claude). Supports guided generation and image inputs.
 
 ## Requirements
 

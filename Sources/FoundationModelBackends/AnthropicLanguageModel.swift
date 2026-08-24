@@ -1,5 +1,7 @@
 import Foundation
 import FoundationModels
+import ImageIO
+import UniformTypeIdentifiers
 
 /// A ``FoundationModels/LanguageModel`` backed by Anthropic's Messages API.
 ///
@@ -36,12 +38,8 @@ public struct AnthropicLanguageModel: LanguageModel {
         self.anthropicVersion = anthropicVersion
     }
 
-    /// We support schema-constrained output (guided generation). We do not
-    /// declare `.toolCalling`, `.reasoning`, or `.vision`: those paths aren't
-    /// implemented, and the framework will throw `unsupportedCapability` if a
-    /// caller asks for them rather than silently misbehaving.
     public var capabilities: LanguageModelCapabilities {
-        LanguageModelCapabilities([.guidedGeneration])
+        LanguageModelCapabilities([.guidedGeneration, .vision])
     }
 
     public var executorConfiguration: AnthropicExecutor.Configuration {
@@ -83,7 +81,7 @@ public struct AnthropicExecutor: LanguageModelExecutor {
         streamingInto channel: LanguageModelExecutorGenerationChannel
     ) async throws {
         let respondToolName = "respond"
-        let (system, messages) = Self.translate(request.transcript)
+        let (system, messages) = try Self.translate(request.transcript)
 
         var tools: [WireTool] = []
         var toolChoice: WireToolChoice?
@@ -165,10 +163,7 @@ public struct AnthropicExecutor: LanguageModelExecutor {
 
     // MARK: - Transcript translation
 
-    /// Flattens a transcript into Anthropic's `system` string plus an ordered
-    /// list of role-tagged messages. Only text segments are carried; structured
-    /// and attachment segments aren't used by our text-extraction prompts.
-    private static func translate(_ transcript: Transcript) -> (system: String?, messages: [WireMessage]) {
+    private static func translate(_ transcript: Transcript) throws -> (system: String?, messages: [WireMessage]) {
         var system: String?
         var messages: [WireMessage] = []
         for entry in transcript {
@@ -176,11 +171,10 @@ public struct AnthropicExecutor: LanguageModelExecutor {
             case .instructions(let instructions):
                 system = text(from: instructions.segments)
             case .prompt(let prompt):
-                messages.append(WireMessage(role: "user", content: text(from: prompt.segments)))
+                messages.append(WireMessage(role: "user", content: try content(from: prompt.segments)))
             case .response(let response):
-                messages.append(WireMessage(role: "assistant", content: text(from: response.segments)))
+                messages.append(WireMessage(role: "assistant", content: try content(from: response.segments)))
             case .toolCalls, .toolOutput, .reasoning:
-                // Not supported by this backend's declared capabilities.
                 continue
             @unknown default:
                 continue
@@ -198,6 +192,36 @@ public struct AnthropicExecutor: LanguageModelExecutor {
         }
         .joined(separator: "\n")
     }
+
+    private static func content(from segments: [Transcript.Segment]) throws -> [WireContent] {
+        try segments.compactMap { segment in
+            switch segment {
+            case .text(let text):
+                return .text(text.content)
+            case .attachment(let attachment):
+                guard case .image(let image) = attachment.content else {
+                    return nil
+                }
+                return .image(try pngData(from: image).base64EncodedString())
+            case .structure:
+                return nil
+            @unknown default:
+                return nil
+            }
+        }
+    }
+
+    private static func pngData(from image: Transcript.ImageAttachment) throws -> Data {
+        let data = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil) else {
+            throw AnthropicError.imageEncodingFailed
+        }
+        CGImageDestinationAddImage(destination, image.cgImage, nil)
+        guard CGImageDestinationFinalize(destination) else {
+            throw AnthropicError.imageEncodingFailed
+        }
+        return data as Data
+    }
 }
 
 // MARK: - Errors
@@ -206,6 +230,7 @@ public enum AnthropicError: Error, LocalizedError {
     case transport
     case http(status: Int, body: String)
     case noStructuredOutput(String)
+    case imageEncodingFailed
 
     public var errorDescription: String? {
         switch self {
@@ -215,6 +240,8 @@ public enum AnthropicError: Error, LocalizedError {
             return "Anthropic API error (HTTP \(status)): \(body)"
         case .noStructuredOutput(let raw):
             return "No structured tool_use block in Anthropic response: \(raw)"
+        case .imageEncodingFailed:
+            return "The image could not be encoded for the Anthropic API."
         }
     }
 }
@@ -246,7 +273,32 @@ private struct RequestBody: Encodable {
 
 private struct WireMessage: Encodable {
     var role: String
-    var content: String
+    var content: [WireContent]
+}
+
+private enum WireContent: Encodable {
+    case text(String)
+    case image(String)
+
+    private enum CodingKeys: String, CodingKey { case type, text, source }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        switch self {
+        case .text(let text):
+            try container.encode("text", forKey: .type)
+            try container.encode(text, forKey: .text)
+        case .image(let data):
+            try container.encode("image", forKey: .type)
+            try container.encode(WireImageSource(type: "base64", media_type: "image/png", data: data), forKey: .source)
+        }
+    }
+}
+
+private struct WireImageSource: Encodable {
+    var type: String
+    var media_type: String
+    var data: String
 }
 
 private struct MessagesResponse: Decodable {
